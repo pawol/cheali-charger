@@ -1,6 +1,6 @@
 /*
     cheali-charger - open source firmware for a variety of LiPo chargers
-    Copyright (C) 2016  Paweł Stawicki. All right reserved.
+    Copyright (C) 2016 Paweł Stawicki. All right reserved.
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -9,11 +9,11 @@
 
     This program is distributed in the hope that it will be useful,
     but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "OptionsMenu.h"
 #include "Menu.h"
@@ -22,23 +22,36 @@
 #include "Hardware.h"
 #include "eeprom.h"
 #include "memory.h"
+#include "LcdPrint.h"
 
 using namespace options;
 
 const Menu::StaticMenu optionsStaticMenu[] PROGMEM = {
-        {string_settings,       SettingsMenu::run },
+    {string_settings, SettingsMenu::run },
 #ifdef ENABLE_CALIBRATION
-        {string_calibrate,      Calibration::run  },
+    {string_calibrate, Calibration::run },
 #endif
 #ifdef ENABLE_EEPROM_RESTORE_DEFAULT
-        {string_resetDefault,   OptionsMenu::resetDefault },
+    {string_resetDefault, OptionsMenu::resetDefault },
 #endif
-        {NULL, NULL}
+    {NULL, NULL}
 };
+
+namespace {
+    void printConfirmReset(uint8_t i) {
+        lcdPrint_P(i == 0 ? AnalogInputs::string_no : AnalogInputs::string_yes);
+    }
+}
 
 void OptionsMenu::resetDefault()
 {
-    eeprom::restoreDefault();
+    Menu::initialize(2);
+    Menu::printMethod_ = printConfirmReset;
+    Menu::setIndex(0);
+
+    if (Menu::run() == 1) {
+        eeprom::restoreDefault();
+    }
 }
 
 void OptionsMenu::run()
