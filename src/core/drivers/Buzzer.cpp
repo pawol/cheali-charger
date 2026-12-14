@@ -170,7 +170,7 @@ uint8_t Buzzer::getProgramComplete(uint16_t time)
     uint16_t v = val%40;
     uint16_t t = val/40;
 
-    if(t > 10)
+    if(t > 2)
         return setOff();
     return wave(v, 20);
 }
