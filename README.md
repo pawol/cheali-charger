@@ -1,3 +1,9 @@
+This is pawol fork with small improvements:
+- before eeprom reset you will be probpted to confirm
+- annoying sound after charging is shortened from 11 waves onto 3
+
+
+
 Welcome to cheali-charger!
 ==========================
 
